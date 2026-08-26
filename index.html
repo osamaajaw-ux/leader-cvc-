@@ -6,19 +6,18 @@
     <title>Leader-CvC - صفحة الإبلاغ السريع</title>
     <style>
         :root {
-            --bg-color: #0b0b0b;
-            --container-bg: #161616;
             --accent-red: #e50914;
             --accent-red-hover: #b20710;
             --text-color: #ffffff;
             --text-gray: #aaaaaa;
-            --input-bg: #222222;
+            --input-bg: rgba(34, 34, 34, 0.85);
             --border-color: #333333;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
+            background: url('https://i.pinimg.com/736x/b8/ab/9f/b8ab9f63988029aa8146e8c011f060f0.jpg') no-repeat center center fixed;
+            background-size: cover;
             color: var(--text-color);
             margin: 0;
             padding: 20px;
@@ -31,11 +30,13 @@
         .container {
             width: 100%;
             max-width: 480px;
-            background-color: var(--container-bg);
+            background-color: rgba(22, 22, 22, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             border: 1px solid var(--border-color);
             padding: 25px;
             border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(229, 9, 20, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 20px rgba(229, 9, 20, 0.3);
         }
 
         .header {
@@ -72,7 +73,7 @@
             font-size: 0.8rem;
             color: var(--text-gray);
             margin-bottom: 20px;
-            background: rgba(229, 9, 20, 0.05);
+            background: rgba(229, 9, 20, 0.1);
             padding: 10px;
             border-radius: 8px;
             border-right: 3px solid var(--accent-red);
@@ -91,7 +92,7 @@
             color: var(--text-gray);
         }
 
-        input[type="email"], input[type="text"], textarea {
+        input[type="text"], textarea, select {
             width: 100%;
             padding: 12px;
             margin-bottom: 15px;
@@ -105,7 +106,12 @@
             transition: border-color 0.3s;
         }
 
-        input:focus, textarea:focus {
+        select option {
+            background-color: #161616;
+            color: #ffffff;
+        }
+
+        input:focus, textarea:focus, select:focus {
             border-color: var(--accent-red);
         }
 
@@ -138,7 +144,7 @@
 
         button.clear-btn {
             flex: 1;
-            background-color: transparent;
+            background-color: rgba(0, 0, 0, 0.4);
             border: 1px solid var(--border-color);
             color: var(--text-gray);
             padding: 12px;
@@ -169,15 +175,17 @@
 
     <form id="reportForm" onsubmit="sendEmail(event)">
         <label id="labelEmail">بريد الدعم:</label>
-        <input type="email" id="emailTo" value="stopCA@telegram.org" required>
+        <select id="emailTo" required>
+            <option value="stopCA@telegram.org">stopCA@telegram.org</option>
+            <option value="abuse@telegram.org">abuse@telegram.org</option>
+            <option value="recover@telegram.org">recover@telegram.org</option>
+        </select>
 
         <label id="labelSubject">الموضوع:</label>
-        <input type="text" id="emailSubject" value="Illegal child abuse group +12" required>
+        <input type="text" id="emailSubject" placeholder="اكتب الموضوع هنا..." required>
 
-        <label id="labelBody">نص البلاغ (الكليشة):</label>
-        <textarea id="emailBody" required>Hello Telegram Support,
-
-I am reporting a Telegram group that is distributing content related to the abuse and exploitation of minors. The shared material includes explicit and harmful content that violates Telegram's rules and international child protection laws.</textarea>
+        <label id="labelBody">نص البلاغ:</label>
+        <textarea id="emailBody" placeholder="اكتب نص البلاغ أو الكليشة هنا..." required></textarea>
 
         <div class="btn-group">
             <button type="button" class="clear-btn" onclick="clearFields()" id="clearBtnText">تصفية</button>
@@ -195,6 +203,9 @@ I am reporting a Telegram group that is distributing content related to the abus
             input.value = localStorage.getItem(field);
         }
         input.addEventListener('input', () => {
+            localStorage.setItem(field, input.value);
+        });
+        input.addEventListener('change', () => {
             localStorage.setItem(field, input.value);
         });
     });
@@ -228,6 +239,8 @@ I am reporting a Telegram group that is distributing content related to the abus
         const labelBody = document.getElementById('labelBody');
         const clearBtnText = document.getElementById('clearBtnText');
         const submitBtnText = document.getElementById('submitBtnText');
+        const subjectInput = document.getElementById('emailSubject');
+        const bodyInput = document.getElementById('emailBody');
 
         if (currentLang === 'ar') {
             currentLang = 'en';
@@ -238,7 +251,9 @@ I am reporting a Telegram group that is distributing content related to the abus
             devInfoText.innerHTML = 'Developer: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | Channel: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>';
             labelEmail.innerText = 'Support Email:';
             labelSubject.innerText = 'Subject:';
-            labelBody.innerText = 'Report Body (Template):';
+            labelBody.innerText = 'Report Body:';
+            subjectInput.placeholder = 'Type subject here...';
+            bodyInput.placeholder = 'Type report body here...';
             clearBtnText.innerText = 'Clear';
             submitBtnText.innerText = 'Send Report';
         } else {
@@ -250,7 +265,9 @@ I am reporting a Telegram group that is distributing content related to the abus
             devInfoText.innerHTML = 'المطور: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>';
             labelEmail.innerText = 'بريد الدعم:';
             labelSubject.innerText = 'الموضوع:';
-            labelBody.innerText = 'نص البلاغ (الكليشة):';
+            labelBody.innerText = 'نص البلاغ:';
+            subjectInput.placeholder = 'اكتب الموضوع هنا...';
+            bodyInput.placeholder = 'اكتب نص البلاغ أو الكليشة هنا...';
             clearBtnText.innerText = 'تصفية';
             submitBtnText.innerText = 'إرسال البلاغ';
         }
