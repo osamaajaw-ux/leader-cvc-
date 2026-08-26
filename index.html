@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leader-CvC - صفحة الإبلاغ السريع</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --container-bg: #161616;
+            --accent-red: #e50914;
+            --accent-red-hover: #b20710;
+            --text-color: #ffffff;
+            --text-gray: #aaaaaa;
+            --input-bg: #222222;
+            --border-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(229, 9, 20, 0.15);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-red);
+        }
+
+        .lang-btn {
+            background: none;
+            border: 1px solid var(--accent-red);
+            color: var(--text-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .lang-btn:hover {
+            background-color: var(--accent-red);
+        }
+
+        .dev-info {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 20px;
+            background: rgba(229, 9, 20, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+            border-right: 3px solid var(--accent-red);
+        }
+
+        .dev-info a {
+            color: var(--accent-red);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        input[type="email"], input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent-red);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button.submit-btn {
+            flex: 2;
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        button.submit-btn:hover {
+            background-color: var(--accent-red-hover);
+        }
+
+        button.clear-btn {
+            flex: 1;
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-gray);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        button.clear-btn:hover {
+            border-color: var(--text-color);
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="title" id="siteTitle">Leader-CvC</div>
+        <button class="lang-btn" onclick="toggleLanguage()" id="langToggleBtn">English</button>
+    </div>
+
+    <div class="dev-info" id="devInfoText">
+        المطور: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>
+    </div>
+
+    <form id="reportForm" onsubmit="sendEmail(event)">
+        <label id="labelEmail">بريد الدعم:</label>
+        <input type="email" id="emailTo" value="stopCA@telegram.org" required>
+
+        <label id="labelSubject">الموضوع:</label>
+        <input type="text" id="emailSubject" value="Illegal child abuse group +12" required>
+
+        <label id="labelBody">نص البلاغ (الكليشة):</label>
+        <textarea id="emailBody" required>Hello Telegram Support,
+
+I am reporting a Telegram group that is distributing content related to the abuse and exploitation of minors. The shared material includes explicit and harmful content that violates Telegram's rules and international child protection laws.</textarea>
+
+        <div class="btn-group">
+            <button type="button" class="clear-btn" onclick="clearFields()" id="clearBtnText">تصفية</button>
+            <button type="submit" class="submit-btn" id="submitBtnText">إرسال البلاغ</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const fields = ['emailTo', 'emailSubject', 'emailBody'];
+
+    fields.forEach(field => {
+        const input = document.getElementById(field);
+        if (localStorage.getItem(field)) {
+            input.value = localStorage.getItem(field);
+        }
+        input.addEventListener('input', () => {
+            localStorage.setItem(field, input.value);
+        });
+    });
+
+    function clearFields() {
+        if(confirm(currentLang === 'ar' ? 'هل أنت متأكد من تصفية وحذف جميع الحقول؟' : 'Are you sure you want to clear all fields?')) {
+            fields.forEach(field => {
+                document.getElementById(field).value = '';
+                localStorage.removeItem(field);
+            });
+        }
+    }
+
+    function sendEmail(event) {
+        event.preventDefault();
+        let to = document.getElementById('emailTo').value;
+        let subject = encodeURIComponent(document.getElementById('emailSubject').value);
+        let body = encodeURIComponent(document.getElementById('emailBody').value);
+
+        window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    let currentLang = 'ar';
+    function toggleLanguage() {
+        const htmlRoot = document.getElementById('htmlRoot');
+        const siteTitle = document.getElementById('siteTitle');
+        const langToggleBtn = document.getElementById('langToggleBtn');
+        const devInfoText = document.getElementById('devInfoText');
+        const labelEmail = document.getElementById('labelEmail');
+        const labelSubject = document.getElementById('labelSubject');
+        const labelBody = document.getElementById('labelBody');
+        const clearBtnText = document.getElementById('clearBtnText');
+        const submitBtnText = document.getElementById('submitBtnText');
+
+        if (currentLang === 'ar') {
+            currentLang = 'en';
+            htmlRoot.setAttribute('dir', 'ltr');
+            htmlRoot.setAttribute('lang', 'en');
+            langToggleBtn.innerText = 'عربي';
+            siteTitle.innerText = 'Leader-CvC Report';
+            devInfoText.innerHTML = 'Developer: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | Channel: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>';
+            labelEmail.innerText = 'Support Email:';
+            labelSubject.innerText = 'Subject:';
+            labelBody.innerText = 'Report Body (Template):';
+            clearBtnText.innerText = 'Clear';
+            submitBtnText.innerText = 'Send Report';
+        } else {
+            currentLang = 'ar';
+            htmlRoot.setAttribute('dir', 'rtl');
+            htmlRoot.setAttribute('lang', 'ar');
+            langToggleBtn.innerText = 'English';
+            siteTitle.innerText = 'Leader-CvC';
+            devInfoText.innerHTML = 'المطور: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>';
+            labelEmail.innerText = 'بريد الدعم:';
+            labelSubject.innerText = 'الموضوع:';
+            labelBody.innerText = 'نص البلاغ (الكليشة):';
+            clearBtnText.innerText = 'تصفية';
+            submitBtnText.innerText = 'إرسال البلاغ';
+        }
+    }
+</script>
+
+</body>
+</html>
