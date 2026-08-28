@@ -137,6 +137,12 @@
             border-color: var(--accent-color);
         }
 
+        /* تحسين ظهور التركيز عند التنقل بالكيبورد */
+        input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+            outline: 3px solid rgba(229,9,20,0.25);
+            outline-offset: 2px;
+        }
+
         textarea {
             resize: vertical;
             min-height: 120px;
@@ -245,6 +251,29 @@
         .back-main-btn:hover {
             background-color: var(--accent-hover);
         }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 24px;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            z-index: 9999;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 18px;
+                border-radius: 12px;
+            }
+            .options-grid { grid-template-columns: repeat(2, 1fr); }
+        }
     </style>
 </head>
 <body>
@@ -255,26 +284,26 @@
         <div class="header">
             <div class="title" id="siteTitle">Leader-CvC</div>
             <!-- زر الترس (الإعدادات) -->
-            <button class="settings-btn" onclick="openSettings()" title="الإعدادات">⚙️</button>
+            <button class="settings-btn" onclick="openSettings()" title="الإعدادات" id="settingsBtn" aria-label="Open settings" aria-expanded="false" role="button">⚙️</button>
         </div>
 
         <div class="dev-info" id="devInfoText">
-            المطور: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>
+            المطور: <a href="https://t.me/isXcvc" target="_blank" rel="noopener noreferrer">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank" rel="noopener noreferrer">@iisCvc</a>
         </div>
 
         <form id="reportForm" onsubmit="sendEmail(event)">
-            <label id="labelEmail">بريد الدعم:</label>
-            <select id="emailTo" required>
+            <label for="emailTo" id="labelEmail">بريد الدعم:</label>
+            <select id="emailTo" required aria-label="Support Email">
                 <option value="stopCA@telegram.org">stopCA@telegram.org</option>
                 <option value="abuse@telegram.org">abuse@telegram.org</option>
                 <option value="recover@telegram.org">recover@telegram.org</option>
             </select>
 
-            <label id="labelSubject">الموضوع:</label>
-            <input type="text" id="emailSubject" placeholder="اكتب الموضوع هنا..." required>
+            <label for="emailSubject" id="labelSubject">الموضوع:</label>
+            <input type="text" id="emailSubject" placeholder="اكتب الموضوع هنا..." required aria-label="Subject">
 
-            <label id="labelBody">نص البلاغ:</label>
-            <textarea id="emailBody" placeholder="اكتب نص البلاغ أو الكليشة هنا..." required></textarea>
+            <label for="emailBody" id="labelBody">نص البلاغ:</label>
+            <textarea id="emailBody" placeholder="اكتب نص البلاغ أو الكليشة هنا..." required aria-label="Report Body"></textarea>
 
             <div class="btn-group">
                 <button type="button" class="clear-btn" onclick="clearFields()" id="clearBtnText">تصفية</button>
@@ -284,7 +313,7 @@
     </div>
 
     <!-- لوحة الإعدادات -->
-    <div id="settingsPanel">
+    <div id="settingsPanel" aria-hidden="true">
         <div class="header">
             <div class="title" id="settingsTitle">إعدادات الموقع</div>
         </div>
@@ -292,7 +321,7 @@
         <!-- 1. التحكم بالإضاءة -->
         <div class="settings-section">
             <label id="lightLabel">التحكم بالإضاءة (العتمة):</label>
-            <input type="range" min="0.1" max="0.85" step="0.05" value="0.4" class="range-slider" id="brightnessRange" oninput="changeBrightness(this.value)">
+            <input type="range" min="0.1" max="0.85" step="0.05" value="0.4" class="range-slider" id="brightnessRange" oninput="changeBrightness(this.value)" aria-label="Brightness">
         </div>
 
         <!-- 2. خيارات الألوان -->
@@ -321,46 +350,78 @@
 </div>
 
 <script>
+    // ----- آمن للتعامل مع localStorage -----
+    function safeGetItem(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetItem(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* storage disabled */ }
+    }
+    function safeRemoveItem(key) {
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+
     const fields = ['emailTo', 'emailSubject', 'emailBody'];
 
     fields.forEach(field => {
         const input = document.getElementById(field);
-        if (localStorage.getItem(field)) {
-            input.value = localStorage.getItem(field);
-        }
-        input.addEventListener('input', () => {
-            localStorage.setItem(field, input.value);
-        });
-        input.addEventListener('change', () => {
-            localStorage.setItem(field, input.value);
-        });
+        if (!input) return;
+        const stored = safeGetItem(field);
+        if (stored !== null) input.value = stored;
+        input.addEventListener('input', () => { safeSetItem(field, input.value); });
+        input.addEventListener('change', () => { safeSetItem(field, input.value); });
     });
 
-    // استرجاع الإعدادات المحفوظة عند فتح الصفحة
-    let currentLang = localStorage.getItem('site_lang') || 'ar';
-    let currentTheme = localStorage.getItem('site_theme') || 'red';
-    let currentBrightness = localStorage.getItem('site_brightness') || '0.4';
+    // إعدادات مخزنة
+    let currentLang = safeGetItem('site_lang') || 'ar';
+    let currentTheme = safeGetItem('site_theme') || 'red';
+    let currentBrightness = safeGetItem('site_brightness') || '0.4';
+
+    // لو القيم الخاصة بالثيم محفوظة (hex) نطبّقها
+    const storedMainHex = safeGetItem('theme_main');
+    const storedHoverHex = safeGetItem('theme_hover');
+    if (storedMainHex) {
+        document.documentElement.style.setProperty('--accent-color', storedMainHex);
+    }
+    if (storedHoverHex) {
+        document.documentElement.style.setProperty('--accent-hover', storedHoverHex);
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
         applyBrightness(currentBrightness);
         applyTheme(currentTheme);
         applyLanguage(currentLang);
-        document.getElementById('brightnessRange').value = currentBrightness;
+        const brightnessInput = document.getElementById('brightnessRange');
+        if (brightnessInput) brightnessInput.value = currentBrightness;
+
+        // اضف active للزر المختار لو لم تُفعّل applyTheme/Language ذلك
+        const themeBtn = document.getElementById('col-' + currentTheme);
+        if (themeBtn) themeBtn.classList.add('active');
+        const langBtn = document.getElementById('lang-' + currentLang);
+        if (langBtn) langBtn.classList.add('active');
     });
 
     function openSettings() {
         document.getElementById('mainView').style.display = 'none';
         document.getElementById('settingsPanel').style.display = 'block';
+        const btn = document.getElementById('settingsBtn');
+        if (btn) { btn.setAttribute('aria-expanded', 'true'); }
+        const panel = document.getElementById('settingsPanel');
+        if (panel) panel.setAttribute('aria-hidden', 'false');
     }
 
     function closeSettings() {
         document.getElementById('settingsPanel').style.display = 'none';
         document.getElementById('mainView').style.display = 'block';
+        const btn = document.getElementById('settingsBtn');
+        if (btn) { btn.setAttribute('aria-expanded', 'false'); }
+        const panel = document.getElementById('settingsPanel');
+        if (panel) panel.setAttribute('aria-hidden', 'true');
     }
 
     function changeBrightness(val) {
         applyBrightness(val);
-        localStorage.setItem('site_brightness', val);
+        safeSetItem('site_brightness', val);
     }
 
     function applyBrightness(val) {
@@ -369,35 +430,39 @@
 
     function setThemeColor(themeName, mainHex, hoverHex) {
         currentTheme = themeName;
-        localStorage.setItem('site_theme', themeName);
-        localStorage.setItem('theme_main', mainHex);
-        localStorage.setItem('theme_hover', hoverHex);
+        safeSetItem('site_theme', themeName);
+        safeSetItem('theme_main', mainHex);
+        safeSetItem('theme_hover', hoverHex);
+        safeSetItem('site_theme', themeName);
+        // apply immediately
         applyTheme(themeName);
+        document.documentElement.style.setProperty('--accent-color', mainHex);
+        document.documentElement.style.setProperty('--accent-hover', hoverHex);
     }
 
     function applyTheme(themeName) {
         let mainHex = '#e50914', hoverHex = '#b20710';
-        if(themeName === 'blue') { mainHex = '#007bff'; hoverHex = '#0056b3'; }
-        else if(themeName === 'purple') { mainHex = '#8a2be2'; hoverHex = '#5f199e'; }
-        else if(themeName === 'bw') { mainHex = '#ffffff'; hoverHex = '#cccccc'; }
+        if (themeName === 'blue') { mainHex = '#007bff'; hoverHex = '#0056b3'; }
+        else if (themeName === 'purple') { mainHex = '#8a2be2'; hoverHex = '#5f199e'; }
+        else if (themeName === 'bw') { mainHex = '#ffffff'; hoverHex = '#cccccc'; }
+
+        // إذا كانت هناك قيمة محفوظة للون استخدمها (أولوية)
+        const storedMain = safeGetItem('theme_main');
+        const storedHover = safeGetItem('theme_hover');
+        if (storedMain) mainHex = storedMain;
+        if (storedHover) hoverHex = storedHover;
 
         document.documentElement.style.setProperty('--accent-color', mainHex);
         document.documentElement.style.setProperty('--accent-hover', hoverHex);
 
         document.querySelectorAll('.opt-choice-btn').forEach(b => b.classList.remove('active'));
         const btn = document.getElementById('col-' + themeName);
-        if(btn) btn.classList.add('active');
-    }
-
-    // إذا كان الثيم مخزون مسبقاً
-    if(localStorage.getItem('theme_main')) {
-        document.documentElement.style.setProperty('--accent-color', localStorage.getItem('theme_main'));
-        document.documentElement.style.setProperty('--accent-hover', localStorage.getItem('theme_hover'));
+        if (btn) btn.classList.add('active');
     }
 
     function setLanguage(lang) {
         currentLang = lang;
-        localStorage.setItem('site_lang', lang);
+        safeSetItem('site_lang', lang);
         applyLanguage(lang);
     }
 
@@ -414,67 +479,122 @@
         const bodyInput = document.getElementById('emailBody');
 
         document.querySelectorAll('#settingsPanel .opt-choice-btn').forEach(b => {
-            if(b.id === 'lang-ar' || b.id === 'lang-en') b.classList.remove('active');
+            if (b.id === 'lang-ar' || b.id === 'lang-en') b.classList.remove('active');
         });
-        document.getElementById('lang-' + lang).classList.add('active');
+        const langBtn = document.getElementById('lang-' + lang);
+        if (langBtn) langBtn.classList.add('active');
 
         if (lang === 'en') {
-            htmlRoot.setAttribute('dir', 'ltr');
-            htmlRoot.setAttribute('lang', 'en');
-            siteTitle.innerText = 'Leader-CvC Report';
-            devInfoText.innerHTML = 'Developer: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | Channel: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>';
-            labelEmail.innerText = 'Support Email:';
-            labelSubject.innerText = 'Subject:';
-            labelBody.innerText = 'Report Body:';
-            subjectInput.placeholder = 'Type subject here...';
-            bodyInput.placeholder = 'Type report body here...';
-            clearBtnText.innerText = 'Clear';
-            submitBtnText.innerText = 'Send Report';
+            if (htmlRoot) { htmlRoot.setAttribute('dir', 'ltr'); htmlRoot.setAttribute('lang', 'en'); }
+            if (siteTitle) siteTitle.innerText = 'Leader-CvC Report';
+            if (devInfoText) devInfoText.innerHTML = 'Developer: <a href="https://t.me/isXcvc" target="_blank" rel="noopener noreferrer">@isXcvc</a> | Channel: <a href="https://t.me/iisCvc" target="_blank" rel="noopener noreferrer">@iisCvc</a>';
+            if (labelEmail) labelEmail.innerText = 'Support Email:';
+            if (labelSubject) labelSubject.innerText = 'Subject:';
+            if (labelBody) labelBody.innerText = 'Report Body:';
+            if (subjectInput) subjectInput.placeholder = 'Type subject here...';
+            if (bodyInput) bodyInput.placeholder = 'Type report body here...';
+            if (clearBtnText) clearBtnText.innerText = 'Clear';
+            if (submitBtnText) submitBtnText.innerText = 'Send Report';
             
-            document.getElementById('settingsTitle').innerText = 'Site Settings';
-            document.getElementById('lightLabel').innerText = 'Lighting (Darkness Level):';
-            document.getElementById('colorLabel').innerText = 'Theme Colors:';
-            document.getElementById('langChoiceLabel').innerText = 'Interface Language:';
-            document.getElementById('backBtnText').innerText = 'Return';
-            document.getElementById('col-bw').innerText = 'B & W';
+            const st = document.getElementById('settingsTitle'); if (st) st.innerText = 'Site Settings';
+            const ll = document.getElementById('lightLabel'); if (ll) ll.innerText = 'Lighting (Darkness Level):';
+            const cl = document.getElementById('colorLabel'); if (cl) cl.innerText = 'Theme Colors:';
+            const lcl = document.getElementById('langChoiceLabel'); if (lcl) lcl.innerText = 'Interface Language:';
+            const backBtn = document.getElementById('backBtnText'); if (backBtn) backBtn.innerText = 'Return';
+            const colbw = document.getElementById('col-bw'); if (colbw) colbw.innerText = 'B & W';
         } else {
-            htmlRoot.setAttribute('dir', 'rtl');
-            htmlRoot.setAttribute('lang', 'ar');
-            siteTitle.innerText = 'Leader-CvC';
-            devInfoText.innerHTML = 'المطور: <a href="https://t.me/isXcvc" target="_blank">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank">@iisCvc</a>';
-            labelEmail.innerText = 'بريد الدعم:';
-            labelSubject.innerText = 'الموضوع:';
-            labelBody.innerText = 'نص البلاغ:';
-            subjectInput.placeholder = 'اكتب الموضوع هنا...';
-            bodyInput.placeholder = 'اكتب نص البلاغ أو الكليشة هنا...';
-            clearBtnText.innerText = 'تصفية';
-            submitBtnText.innerText = 'إرسال البلاغ';
+            if (htmlRoot) { htmlRoot.setAttribute('dir', 'rtl'); htmlRoot.setAttribute('lang', 'ar'); }
+            if (siteTitle) siteTitle.innerText = 'Leader-CvC';
+            if (devInfoText) devInfoText.innerHTML = 'المطور: <a href="https://t.me/isXcvc" target="_blank" rel="noopener noreferrer">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank" rel="noopener noreferrer">@iisCvc</a>';
+            if (labelEmail) labelEmail.innerText = 'بريد الدعم:';
+            if (labelSubject) labelSubject.innerText = 'الموضوع:';
+            if (labelBody) labelBody.innerText = 'نص البلاغ:';
+            if (subjectInput) subjectInput.placeholder = 'اكتب الموضوع هنا...';
+            if (bodyInput) bodyInput.placeholder = 'اكتب نص البلاغ أو الكليشة هنا...';
+            if (clearBtnText) clearBtnText.innerText = 'تصفية';
+            if (submitBtnText) submitBtnText.innerText = 'إرسال البلاغ';
 
-            document.getElementById('settingsTitle').innerText = 'إعدادات الموقع';
-            document.getElementById('lightLabel').innerText = 'التحكم بالإضاءة (العتمة):';
-            document.getElementById('colorLabel').innerText = 'الوان الموقع:';
-            document.getElementById('langChoiceLabel').innerText = 'لغة الواجهة:';
-            document.getElementById('backBtnText').innerText = 'ارجع';
-            document.getElementById('col-bw').innerText = 'أبيض وأسود';
+            const st = document.getElementById('settingsTitle'); if (st) st.innerText = 'إعدادات الموقع';
+            const ll = document.getElementById('lightLabel'); if (ll) ll.innerText = 'التحكم بالإضاءة (العتمة):';
+            const cl = document.getElementById('colorLabel'); if (cl) cl.innerText = 'الوان الموقع:';
+            const lcl = document.getElementById('langChoiceLabel'); if (lcl) lcl.innerText = 'لغة الواجهة:';
+            const backBtn = document.getElementById('backBtnText'); if (backBtn) backBtn.innerText = 'ارجع';
+            const colbw = document.getElementById('col-bw'); if (colbw) colbw.innerText = 'أبيض وأسود';
         }
     }
 
     function clearFields() {
-        if(confirm(currentLang === 'ar' ? 'هل أنت متأكد من تصفية وحذف جميع الحقول؟' : 'Are you sure you want to clear all fields?')) {
+        const confirmMsg = (currentLang === 'ar' ? 'هل أنت متأكد من تصفية وحذف جميع الحقول؟' : 'Are you sure you want to clear all fields?');
+        if (confirm(confirmMsg)) {
             fields.forEach(field => {
-                document.getElementById(field).value = '';
-                localStorage.removeItem(field);
+                const el = document.getElementById(field);
+                if (el) el.value = '';
+                safeRemoveItem(field);
             });
+            showToast(currentLang === 'ar' ? 'تم تفريغ الحقول.' : 'Fields cleared.');
         }
+    }
+
+    // تنزيل بديل لملف النص لو طول الجسم طويل جداً
+    function downloadAsTxt(subject, body) {
+        const content = `Subject: ${subject}\n\n${body}`;
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'report.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(currentLang === 'ar' ? 'تم تنزيل الملف.' : 'Downloaded report file.');
     }
 
     function sendEmail(event) {
         event.preventDefault();
-        let to = document.getElementById('emailTo').value;
-        let subject = encodeURIComponent(document.getElementById('emailSubject').value);
-        let body = encodeURIComponent(document.getElementById('emailBody').value);
+        const to = document.getElementById('emailTo') ? document.getElementById('emailTo').value : '';
+        const subjectRaw = document.getElementById('emailSubject') ? document.getElementById('emailSubject').value : '';
+        const bodyRaw = document.getElementById('emailBody') ? document.getElementById('emailBody').value : '';
 
-        window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+        const subject = encodeURIComponent(subjectRaw);
+        const body = encodeURIComponent(bodyRaw);
+        const mailto = `mailto:${to}?subject=${subject}&body=${body}`;
+
+        // بعض عملاء البريد لا يقبلون روابط mailto بطول زائد — نتحقق
+        if (mailto.length > 1900) {
+            const warn = currentLang === 'ar'
+                ? 'نص البلاغ طويل جداً وقد لا يقبله برنامج البريد عند الفتح. هل تريد تنزيل البلاغ كملف نصي بدلاً من فتح برنامج البريد؟ (OK = تنزيل، Cancel = محاولة الفتح)'
+                : 'The report is very long and may not be accepted by the mail client. Download as a .txt file instead? (OK = Download, Cancel = Try opening mail client)';
+            if (confirm(warn)) {
+                downloadAsTxt(subjectRaw, bodyRaw);
+                return;
+            } // else: continue to attempt mailto
+        }
+
+        // نعلم المستخدم أن نافذة البريد ستفتح
+        showToast(currentLang === 'ar' ? 'جارٍ فتح تطبيق البريد...' : 'Opening mail client...');
+
+        // نعطي مهلة صغيرة للـ toast قبل التنقل
+        setTimeout(() => {
+            try {
+                window.location.href = mailto;
+            } catch (e) {
+                // كحل احتياطي، نعرض خيار تنزيل
+                if (confirm(currentLang === 'ar' ? 'فشل فتح برنامج البريد. تنزيل الملف بدلاً من ذلك؟' : 'Failed to open mail client. Download file instead?')) {
+                    downloadAsTxt(subjectRaw, bodyRaw);
+                }
+            }
+        }, 450);
+    }
+
+    // simple toast helper
+    function showToast(text, duration = 2500) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.innerText = text;
+        document.body.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; }, duration - 300);
+        setTimeout(() => { t.remove(); }, duration);
     }
 </script>
 
