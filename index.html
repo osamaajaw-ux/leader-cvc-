@@ -114,10 +114,15 @@
             color: var(--text-gray);
         }
 
+        /* تنسيق الحقل المدمج (DataList + Input) */
+        .input-with-list {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
         input[type="text"], textarea, select {
             width: 100%;
             padding: 12px;
-            margin-bottom: 15px;
             background-color: var(--input-bg);
             border: 1px solid var(--border-color);
             color: var(--text-color);
@@ -126,11 +131,6 @@
             font-size: 0.95rem;
             outline: none;
             transition: border-color 0.3s;
-        }
-
-        select option {
-            background-color: #161616;
-            color: #ffffff;
         }
 
         input:focus, textarea:focus, select:focus {
@@ -146,6 +146,7 @@
         textarea {
             resize: vertical;
             min-height: 120px;
+            margin-bottom: 15px;
         }
 
         .btn-group {
@@ -293,11 +294,15 @@
 
         <form id="reportForm" onsubmit="sendEmail(event)">
             <label for="emailTo" id="labelEmail">بريد الدعم:</label>
-            <select id="emailTo" required aria-label="Support Email">
-                <option value="stopCA@telegram.org">stopCA@telegram.org</option>
-                <option value="abuse@telegram.org">abuse@telegram.org</option>
-                <option value="recover@telegram.org">recover@telegram.org</option>
-            </select>
+            <div class="input-with-list">
+                <!-- تم تحويله إلى حقل نصي يدعم الإدخال الحر وقائمة خيارات سريعة باستخدام datalist -->
+                <input type="text" id="emailTo" list="defaultEmails" placeholder="اختار أو اكتب البريد الإلكتروني..." required aria-label="Support Email">
+                <datalist id="defaultEmails">
+                    <option value="stopCA@telegram.org">
+                    <option value="abuse@telegram.org">
+                    <option value="recover@telegram.org">
+                </datalist>
+            </div>
 
             <label for="emailSubject" id="labelSubject">الموضوع:</label>
             <input type="text" id="emailSubject" placeholder="اكتب الموضوع هنا..." required aria-label="Subject">
@@ -394,7 +399,6 @@
         const brightnessInput = document.getElementById('brightnessRange');
         if (brightnessInput) brightnessInput.value = currentBrightness;
 
-        // اضف active للزر المختار لو لم تُفعّل applyTheme/Language ذلك
         const themeBtn = document.getElementById('col-' + currentTheme);
         if (themeBtn) themeBtn.classList.add('active');
         const langBtn = document.getElementById('lang-' + currentLang);
@@ -433,8 +437,6 @@
         safeSetItem('site_theme', themeName);
         safeSetItem('theme_main', mainHex);
         safeSetItem('theme_hover', hoverHex);
-        safeSetItem('site_theme', themeName);
-        // apply immediately
         applyTheme(themeName);
         document.documentElement.style.setProperty('--accent-color', mainHex);
         document.documentElement.style.setProperty('--accent-hover', hoverHex);
@@ -446,7 +448,6 @@
         else if (themeName === 'purple') { mainHex = '#8a2be2'; hoverHex = '#5f199e'; }
         else if (themeName === 'bw') { mainHex = '#ffffff'; hoverHex = '#cccccc'; }
 
-        // إذا كانت هناك قيمة محفوظة للون استخدمها (أولوية)
         const storedMain = safeGetItem('theme_main');
         const storedHover = safeGetItem('theme_hover');
         if (storedMain) mainHex = storedMain;
@@ -475,6 +476,7 @@
         const labelBody = document.getElementById('labelBody');
         const clearBtnText = document.getElementById('clearBtnText');
         const submitBtnText = document.getElementById('submitBtnText');
+        const emailInput = document.getElementById('emailTo');
         const subjectInput = document.getElementById('emailSubject');
         const bodyInput = document.getElementById('emailBody');
 
@@ -491,6 +493,7 @@
             if (labelEmail) labelEmail.innerText = 'Support Email:';
             if (labelSubject) labelSubject.innerText = 'Subject:';
             if (labelBody) labelBody.innerText = 'Report Body:';
+            if (emailInput) emailInput.placeholder = 'Select or type email...';
             if (subjectInput) subjectInput.placeholder = 'Type subject here...';
             if (bodyInput) bodyInput.placeholder = 'Type report body here...';
             if (clearBtnText) clearBtnText.innerText = 'Clear';
@@ -509,9 +512,10 @@
             if (labelEmail) labelEmail.innerText = 'بريد الدعم:';
             if (labelSubject) labelSubject.innerText = 'الموضوع:';
             if (labelBody) labelBody.innerText = 'نص البلاغ:';
+            if (emailInput) emailInput.placeholder = 'اختار أو اكتب البريد الإلكتروني...';
             if (subjectInput) subjectInput.placeholder = 'اكتب الموضوع هنا...';
             if (bodyInput) bodyInput.placeholder = 'اكتب نص البلاغ أو الكليشة هنا...';
-            if (clearBtnText) clearBtnText.innerText = 'تصفية';
+            if (clearBtnText) clearBtnText.innerText, clearBtnText.innerText = 'تصفية';
             if (submitBtnText) submitBtnText.innerText = 'إرسال البلاغ';
 
             const st = document.getElementById('settingsTitle'); if (st) st.innerText = 'إعدادات الموقع';
@@ -535,7 +539,6 @@
         }
     }
 
-    // تنزيل بديل لملف النص لو طول الجسم طويل جداً
     function downloadAsTxt(subject, body) {
         const content = `Subject: ${subject}\n\n${body}`;
         const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -560,7 +563,6 @@
         const body = encodeURIComponent(bodyRaw);
         const mailto = `mailto:${to}?subject=${subject}&body=${body}`;
 
-        // بعض عملاء البريد لا يقبلون روابط mailto بطول زائد — نتحقق
         if (mailto.length > 1900) {
             const warn = currentLang === 'ar'
                 ? 'نص البلاغ طويل جداً وقد لا يقبله برنامج البريد عند الفتح. هل تريد تنزيل البلاغ كملف نصي بدلاً من فتح برنامج البريد؟ (OK = تنزيل، Cancel = محاولة الفتح)'
@@ -568,18 +570,15 @@
             if (confirm(warn)) {
                 downloadAsTxt(subjectRaw, bodyRaw);
                 return;
-            } // else: continue to attempt mailto
+            }
         }
 
-        // نعلم المستخدم أن نافذة البريد ستفتح
         showToast(currentLang === 'ar' ? 'جارٍ فتح تطبيق البريد...' : 'Opening mail client...');
 
-        // نعطي مهلة صغيرة للـ toast قبل التنقل
         setTimeout(() => {
             try {
                 window.location.href = mailto;
             } catch (e) {
-                // كحل احتياطي، نعرض خيار تنزيل
                 if (confirm(currentLang === 'ar' ? 'فشل فتح برنامج البريد. تنزيل الملف بدلاً من ذلك؟' : 'Failed to open mail client. Download file instead?')) {
                     downloadAsTxt(subjectRaw, bodyRaw);
                 }
@@ -587,7 +586,6 @@
         }, 450);
     }
 
-    // simple toast helper
     function showToast(text, duration = 2500) {
         const t = document.createElement('div');
         t.className = 'toast';
