@@ -1,602 +1,267 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" id="htmlRoot">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leader-CvC - صفحة الإبلاغ السريع</title>
-    <style>
-        :root {
-            --accent-color: #e50914;
-            --accent-hover: #b20710;
-            --text-color: #ffffff;
-            --text-gray: #aaaaaa;
-            --input-bg: rgba(34, 34, 34, 0.85);
-            --border-color: #333333;
-            --overlay-alpha: 0.82;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: url('https://i.pinimg.com/736x/b8/ab/9f/b8ab9f63988029aa8146e8c011f060f0.jpg') no-repeat center center fixed;
-            background-size: cover;
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            position: relative;
-        }
-
-        /* طبقة عتمة الإضاءة لتحكم بالمستوى */
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, var(--brightness-level, 0.4));
-            z-index: 1;
-            pointer-events: none;
-            transition: background-color 0.3s;
-        }
-
-        .container {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 480px;
-            background-color: rgba(22, 22, 22, var(--overlay-alpha));
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid var(--border-color);
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 20px var(--accent-color);
-            transition: box-shadow 0.3s, background-color 0.3s;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 15px;
-        }
-
-        .title {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--accent-color);
-        }
-
-        /* زر الترس الخاص بالإعدادات (⚙️) */
-        .settings-btn {
-            background: none;
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.2rem;
-            transition: 0.3s;
-        }
-
-        .settings-btn:hover {
-            border-color: var(--accent-color);
-            transform: rotate(45deg);
-        }
-
-        .dev-info {
-            font-size: 0.8rem;
-            color: var(--text-gray);
-            margin-bottom: 20px;
-            background: rgba(229, 9, 20, 0.1);
-            padding: 10px;
-            border-radius: 8px;
-            border-right: 3px solid var(--accent-color);
-        }
-
-        .dev-info a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 0.9rem;
-            color: var(--text-gray);
-        }
-
-        input[type="text"], textarea, select {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-
-        select option {
-            background-color: #161616;
-            color: #ffffff;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            border-color: var(--accent-color);
-        }
-
-        /* تحسين ظهور التركيز عند التنقل بالكيبورد */
-        input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
-            outline: 3px solid rgba(229,9,20,0.25);
-            outline-offset: 2px;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 10px;
-        }
-
-        button.submit-btn {
-            flex: 2;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: background 0.3s;
-        }
-
-        button.submit-btn:hover {
-            background-color: var(--accent-hover);
-        }
-
-        button.clear-btn {
-            flex: 1;
-            background-color: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-color);
-            color: var(--text-gray);
-            padding: 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: 0.3s;
-        }
-
-        button.clear-btn:hover {
-            border-color: var(--text-color);
-            color: var(--text-color);
-        }
-
-        /* صفحة أو لوحة الإعدادات المخفية */
-        #settingsPanel {
-            display: none;
-        }
-
-        .settings-section {
-            margin-bottom: 20px;
-        }
-
-        .settings-section h3 {
-            font-size: 1rem;
-            color: var(--accent-color);
-            margin-bottom: 8px;
-        }
-
-        .range-slider {
-            width: 100%;
-            cursor: pointer;
-            accent-color: var(--accent-color);
-        }
-
-        .options-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
-
-        .opt-choice-btn {
-            background-color: var(--input-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            text-align: center;
-            transition: 0.3s;
-        }
-
-        .opt-choice-btn.active {
-            border-color: var(--accent-color);
-            background-color: rgba(229, 9, 20, 0.15);
-            font-weight: bold;
-        }
-
-        /* زر الرجوع الكبير */
-        .back-main-btn {
-            width: 100%;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 1.1rem;
-            transition: background 0.3s;
-            margin-top: 10px;
-        }
-
-        .back-main-btn:hover {
-            background-color: var(--accent-hover);
-        }
-
-        /* Toast */
-        .toast {
-            position: fixed;
-            left: 50%;
-            transform: translateX(-50%);
-            bottom: 24px;
-            background: rgba(0,0,0,0.75);
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 8px;
-            z-index: 9999;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-            font-size: 0.95rem;
-        }
-
-        @media (max-width: 520px) {
-            .container {
-                padding: 18px;
-                border-radius: 12px;
-            }
-            .options-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شطرنج</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141a26;--pn:#1e2739;--lt:#ebd2a3;--dk:#a8753f;--ac:#e2b65e;--tx:#f4eddc;--sq:min(calc((100vw - 40px)/8),76px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+.scr{display:none;width:100%;max-width:960px}.scr.on{display:block}
+h1{font-size:2.6rem;font-weight:900;margin-bottom:4px}
+.sub{opacity:.7;margin-bottom:24px}
+.menu{display:grid;gap:12px;max-width:520px}
+.card{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;background:var(--pn);border:2px solid #2d3a54;border-radius:6px;color:inherit;font:inherit;font-size:1.2rem;font-weight:700;cursor:pointer;text-align:right}
+.card:hover:not(:disabled){border-color:var(--ac)}
+.card:disabled{opacity:.5;cursor:default}
+.card small{font-weight:400;opacity:.75;font-size:.95rem}
+.g{font-size:2.6rem;line-height:1}
+.game{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+#bd{direction:ltr;display:grid;grid-template-columns:repeat(8,var(--sq));grid-template-rows:repeat(8,var(--sq));border:4px solid #0c1019}
+.q{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sq)*.78);line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none}
+.q.l{background:var(--lt)}.q.d{background:var(--dk)}
+.q.last{box-shadow:inset 0 0 0 100px rgba(255,214,90,.38)}
+.q.sel{box-shadow:inset 0 0 0 100px rgba(255,214,90,.6)}
+.q.ck{box-shadow:inset 0 0 0 100px rgba(220,40,30,.6)}
+.q.mv::after,.q.cp::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.q.mv::after{width:30%;height:30%;background:rgba(25,30,20,.38)}
+.q.cp::after{width:90%;height:90%;border:calc(var(--sq)*.07) solid rgba(25,30,20,.38)}
+.w{color:#fcf4e2;-webkit-text-stroke:calc(var(--sq)*.03) #1b1209}
+.b{color:#2e2c2b;-webkit-text-stroke:calc(var(--sq)*.02) #000}
+.g.w,.g.b{-webkit-text-stroke-width:1.5px}
+.co{position:absolute;font-size:calc(var(--sq)*.17);font-weight:700;pointer-events:none;line-height:1}
+.rk{top:3px;left:4px}.fl{bottom:2px;right:4px}
+.l .co{color:var(--dk)}.d .co{color:var(--lt)}
+.pn{background:var(--pn);padding:16px;width:min(100%,300px);border-radius:6px}
+#st{font-weight:900;font-size:1.25rem;margin-bottom:10px;min-height:2.2em}
+#mv{height:190px;overflow:auto;background:#161d2c;padding:8px;font-size:.95rem;direction:ltr;text-align:left;margin-bottom:12px;display:grid;grid-template-columns:2em 1fr 1fr;gap:2px 8px;align-content:start}
+#mv b{opacity:.5;font-weight:400}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.btn{background:#2a3650;color:var(--tx);border:2px solid transparent;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:4px}
+.btn:hover:not(:disabled){border-color:var(--ac)}.btn:disabled{opacity:.4;cursor:default}
+.btn.wide{width:100%;margin-top:8px}
+.btn.big{font-size:2.2rem;padding:4px 16px;line-height:1.2}
+.af{display:flex;gap:8px;font-size:.9rem;opacity:.85;cursor:pointer}
+#dlg{position:fixed;inset:0;background:rgba(5,8,14,.72);display:none;align-items:center;justify-content:center;z-index:9}
+#dlg.on{display:flex}
+.box{background:var(--pn);padding:22px;border:2px solid var(--ac);text-align:center;min-width:260px;max-width:90vw;font-weight:700;font-size:1.1rem}
+.row{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+</style>
 </head>
 <body>
 
-<div class="container">
-    <!-- الواجهة الرئيسية -->
-    <div id="mainView">
-        <div class="header">
-            <div class="title" id="siteTitle">Leader-CvC</div>
-            <!-- زر الترس (الإعدادات) -->
-            <button class="settings-btn" onclick="openSettings()" title="الإعدادات" id="settingsBtn" aria-label="Open settings" aria-expanded="false" role="button">⚙️</button>
-        </div>
+<section class="scr on" id="menu">
+  <h1>شطرنج</h1>
+  <p class="sub">اختر طريقة اللعب</p>
+  <div class="menu">
+    <button class="card" disabled><span>اللعب مع الأصدقاء</span><small>قريباً</small></button>
+    <button class="card" onclick="show('side')"><span>اللعب الفردي</span><small>تلعب الطرفين بنفسك</small></button>
+    <button class="card" disabled><span>الكورس</span><small>قريباً</small></button>
+  </div>
+</section>
 
-        <div class="dev-info" id="devInfoText">
-            المطور: <a href="https://t.me/isXcvc" target="_blank" rel="noopener noreferrer">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank" rel="noopener noreferrer">@iisCvc</a>
-        </div>
+<section class="scr" id="side">
+  <h1>اللعب الفردي</h1>
+  <p class="sub">تبدي بأي لون؟</p>
+  <div class="menu">
+    <button class="card" onclick="start('w')"><span>الأبيض</span><span class="g w">♚&#xFE0E;</span></button>
+    <button class="card" onclick="start('b')"><span>الأسود</span><span class="g b">♚&#xFE0E;</span></button>
+    <button class="card" onclick="show('menu')"><span>رجوع</span></button>
+  </div>
+</section>
 
-        <form id="reportForm" onsubmit="sendEmail(event)">
-            <label for="emailTo" id="labelEmail">بريد الدعم:</label>
-            <select id="emailTo" required aria-label="Support Email">
-                <option value="stopCA@telegram.org">stopCA@telegram.org</option>
-                <option value="abuse@telegram.org">abuse@telegram.org</option>
-                <option value="recover@telegram.org">recover@telegram.org</option>
-            </select>
-
-            <label for="emailSubject" id="labelSubject">الموضوع:</label>
-            <input type="text" id="emailSubject" placeholder="اكتب الموضوع هنا..." required aria-label="Subject">
-
-            <label for="emailBody" id="labelBody">نص البلاغ:</label>
-            <textarea id="emailBody" placeholder="اكتب نص البلاغ أو الكليشة هنا..." required aria-label="Report Body"></textarea>
-
-            <div class="btn-group">
-                <button type="button" class="clear-btn" onclick="clearFields()" id="clearBtnText">تصفية</button>
-                <button type="submit" class="submit-btn" id="submitBtnText">إرسال البلاغ</button>
-            </div>
-        </form>
+<section class="scr" id="game">
+  <div class="game">
+    <div id="bd"></div>
+    <div class="pn">
+      <div id="st"></div>
+      <div id="mv"></div>
+      <div class="btns">
+        <button class="btn" id="bdraw" onclick="offerDraw()">عرض تعادل</button>
+        <button class="btn" id="bres" onclick="resign()">انسحاب</button>
+        <button class="btn" onclick="flip=!flip;draw()">قلب الرقعة</button>
+        <button class="btn" onclick="newGame()">لعبة جديدة</button>
+      </div>
+      <label class="af"><input type="checkbox" id="af" onchange="auto=this.checked;if(auto)flip=S.t=='b';draw()"> قلب الرقعة تلقائياً بعد كل نقلة</label>
+      <button class="btn wide" onclick="show('menu')">القائمة الرئيسية</button>
     </div>
+  </div>
+</section>
 
-    <!-- لوحة الإعدادات -->
-    <div id="settingsPanel" aria-hidden="true">
-        <div class="header">
-            <div class="title" id="settingsTitle">إعدادات الموقع</div>
-        </div>
-
-        <!-- 1. التحكم بالإضاءة -->
-        <div class="settings-section">
-            <label id="lightLabel">التحكم بالإضاءة (العتمة):</label>
-            <input type="range" min="0.1" max="0.85" step="0.05" value="0.4" class="range-slider" id="brightnessRange" oninput="changeBrightness(this.value)" aria-label="Brightness">
-        </div>
-
-        <!-- 2. خيارات الألوان -->
-        <div class="settings-section">
-            <label id="colorLabel">الوان الموقع:</label>
-            <div class="options-grid">
-                <button type="button" class="opt-choice-btn" id="col-red" onclick="setThemeColor('red', '#e50914', '#b20710')">أحمر</button>
-                <button type="button" class="opt-choice-btn" id="col-blue" onclick="setThemeColor('blue', '#007bff', '#0056b3')">أزرق</button>
-                <button type="button" class="opt-choice-btn" id="col-purple" onclick="setThemeColor('purple', '#8a2be2', '#5f199e')">بنفسجي</button>
-                <button type="button" class="opt-choice-btn" id="col-bw" onclick="setThemeColor('bw', '#ffffff', '#aaaaaa')">أبيض وأسود</button>
-            </div>
-        </div>
-
-        <!-- 3. اللغة -->
-        <div class="settings-section">
-            <label id="langChoiceLabel">لغة الواجهة:</label>
-            <div class="options-grid" style="grid-template-columns: repeat(2, 1fr);">
-                <button type="button" class="opt-choice-btn" id="lang-ar" onclick="setLanguage('ar')">عربي</button>
-                <button type="button" class="opt-choice-btn" id="lang-en" onclick="setLanguage('en')">English</button>
-            </div>
-        </div>
-
-        <!-- زر الرجوع الكبير -->
-        <button type="button" class="back-main-btn" onclick="closeSettings()" id="backBtnText">ارجع</button>
-    </div>
-</div>
+<div id="dlg"></div>
 
 <script>
-    // ----- آمن للتعامل مع localStorage -----
-    function safeGetItem(key) {
-        try { return localStorage.getItem(key); } catch (e) { return null; }
+const $=id=>document.getElementById(id);
+const F='abcdefgh',GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const N8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const KD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+let S,side='w',flip=false,auto=false;
+const sqn=i=>F[i%8]+(8-(i>>3));
+
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
+function start(s){side=s;flip=s=='b';newGame();show('game')}
+
+function newGame(){
+  const b=Array(64).fill('');
+  'RNBQKBNR'.split('').forEach((p,c)=>{b[c]='b'+p;b[56+c]='w'+p;b[8+c]='bP';b[48+c]='wP'});
+  S={b,t:'w',c:{wK:1,wQ:1,bK:1,bQ:1},ep:-1,hm:0,pos:{},mv:[],last:null,sel:-1,mvs:[],end:false,res:'',chk:false};
+  key();
+  if(auto)flip=false;
+  draw();
+}
+function key(){const k=S.b.join(',')+S.t+JSON.stringify(S.c)+S.ep;return S.pos[k]=(S.pos[k]||0)+1}
+
+/* ---------- محرك الشطرنج ---------- */
+function att(b,sq,by){
+  const r=sq>>3,c=sq&7,at=(r,c)=>r>=0&&r<8&&c>=0&&c<8?b[r*8+c]:null;
+  const d=by=='w'?1:-1;
+  if(at(r+d,c-1)==by+'P'||at(r+d,c+1)==by+'P')return true;
+  for(const[x,y]of N8)if(at(r+x,c+y)==by+'N')return true;
+  for(const[x,y]of KD){
+    if(at(r+x,c+y)==by+'K')return true;
+    let rr=r+x,cc=c+y,p=at(rr,cc);
+    while(p===''){rr+=x;cc+=y;p=at(rr,cc)}
+    if(p&&p[0]==by&&(p[1]=='Q'||p[1]==(x&&y?'B':'R')))return true;
+  }
+  return false;
+}
+function pseudo(s,i){
+  const b=s.b,p=b[i],cl=p[0],t=p[1],r=i>>3,c=i&7,o=cl=='w'?'b':'w',out=[];
+  const add=(to,x={})=>out.push({f:i,t:to,...x});
+  const at=(r,c)=>r>=0&&r<8&&c>=0&&c<8?b[r*8+c]:null;
+  if(t=='P'){
+    const d=cl=='w'?-1:1,pr=(r+d==(cl=='w'?0:7))?{pr:1}:{};
+    if(at(r+d,c)===''){
+      add((r+d)*8+c,pr);
+      if(r==(cl=='w'?6:1)&&at(r+2*d,c)==='')add((r+2*d)*8+c);
     }
-    function safeSetItem(key, value) {
-        try { localStorage.setItem(key, value); } catch (e) { /* storage disabled */ }
+    for(const dc of[-1,1]){
+      const q=at(r+d,c+dc),to=(r+d)*8+c+dc;
+      if(q&&q[0]==o)add(to,pr);
+      else if(q===''&&to==s.ep)add(to,{ep:1});
     }
-    function safeRemoveItem(key) {
-        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+  }else if(t=='N'||t=='K'){
+    for(const[x,y]of t=='N'?N8:KD){
+      const q=at(r+x,c+y);
+      if(q!==null&&(q===''||q[0]==o))add((r+x)*8+c+y);
     }
-
-    const fields = ['emailTo', 'emailSubject', 'emailBody'];
-
-    fields.forEach(field => {
-        const input = document.getElementById(field);
-        if (!input) return;
-        const stored = safeGetItem(field);
-        if (stored !== null) input.value = stored;
-        input.addEventListener('input', () => { safeSetItem(field, input.value); });
-        input.addEventListener('change', () => { safeSetItem(field, input.value); });
-    });
-
-    // إعدادات مخزنة
-    let currentLang = safeGetItem('site_lang') || 'ar';
-    let currentTheme = safeGetItem('site_theme') || 'red';
-    let currentBrightness = safeGetItem('site_brightness') || '0.4';
-
-    // لو القيم الخاصة بالثيم محفوظة (hex) نطبّقها
-    const storedMainHex = safeGetItem('theme_main');
-    const storedHoverHex = safeGetItem('theme_hover');
-    if (storedMainHex) {
-        document.documentElement.style.setProperty('--accent-color', storedMainHex);
+    if(t=='K'&&i==(cl=='w'?60:4)&&!att(b,i,o)){
+      if(s.c[cl+'K']&&!b[i+1]&&!b[i+2]&&b[i+3]==cl+'R'&&!att(b,i+1,o)&&!att(b,i+2,o))add(i+2,{rf:i+3,rt:i+1});
+      if(s.c[cl+'Q']&&!b[i-1]&&!b[i-2]&&!b[i-3]&&b[i-4]==cl+'R'&&!att(b,i-1,o)&&!att(b,i-2,o))add(i-2,{rf:i-4,rt:i-1});
     }
-    if (storedHoverHex) {
-        document.documentElement.style.setProperty('--accent-hover', storedHoverHex);
+  }else{
+    for(const[x,y]of KD){
+      if((t=='R'&&x&&y)||(t=='B'&&!(x&&y)))continue;
+      let rr=r+x,cc=c+y,q=at(rr,cc);
+      while(q===''){add(rr*8+cc);rr+=x;cc+=y;q=at(rr,cc)}
+      if(q&&q[0]==o)add(rr*8+cc);
     }
+  }
+  return out;
+}
+function ap(b,m,pr='Q'){
+  const n=b.slice(),p=n[m.f];
+  n[m.t]=m.pr?p[0]+pr:p;n[m.f]='';
+  if(m.ep)n[(m.f>>3)*8+(m.t&7)]='';
+  if(m.rf!=null){n[m.rt]=n[m.rf];n[m.rf]=''}
+  return n;
+}
+function legal(s,i){
+  const p=s.b[i];if(!p||p[0]!=s.t)return[];
+  const o=s.t=='w'?'b':'w';
+  return pseudo(s,i).filter(m=>{const n=ap(s.b,m);return!att(n,n.indexOf(s.t+'K'),o)});
+}
+function all(s){let a=[];s.b.forEach((p,i)=>{if(p&&p[0]==s.t)a=a.concat(legal(s,i))});return a}
+function insuff(){
+  const l=[];S.b.forEach((p,i)=>{if(p&&p[1]!='K')l.push([p[1],((i>>3)+(i&7))&1])});
+  if(!l.length)return true;
+  if(l.length==1&&'BN'.includes(l[0][0]))return true;
+  return l.every(x=>x[0]=='B'&&x[1]==l[0][1]);
+}
 
-    window.addEventListener('DOMContentLoaded', () => {
-        applyBrightness(currentBrightness);
-        applyTheme(currentTheme);
-        applyLanguage(currentLang);
-        const brightnessInput = document.getElementById('brightnessRange');
-        if (brightnessInput) brightnessInput.value = currentBrightness;
+function play(m,pr){
+  const b=S.b,p=b[m.f],cap=b[m.t]||m.ep,cl=S.t,o=cl=='w'?'b':'w';
+  const nb=ap(b,m,pr);
+  for(const[k,sq]of[['wQ',56],['wK',63],['bQ',0],['bK',7]])if(m.f==sq||m.t==sq)S.c[k]=0;
+  if(p[1]=='K'){S.c[cl+'K']=0;S.c[cl+'Q']=0}
+  S.ep=p[1]=='P'&&Math.abs(m.t-m.f)==16?(m.f+m.t)/2:-1;
+  S.hm=p[1]=='P'||cap?0:S.hm+1;
+  S.b=nb;S.t=o;S.last=[m.f,m.t];S.sel=-1;S.mvs=[];
+  const rep=key(),ms=all(S),chk=att(nb,nb.indexOf(o+'K'),cl);
+  S.chk=chk;
+  let sn=m.rf!=null?(m.t>m.f?'O-O':'O-O-O'):(p[1]=='P'?'':p[1])+sqn(m.f)+(cap?'x':'-')+sqn(m.t)+(m.pr?'='+pr:'');
+  if(!ms.length&&chk)sn+='#';else if(chk)sn+='+';
+  S.mv.push(sn);
+  if(!ms.length)end(chk?(cl=='w'?'كش مات! فاز الأبيض':'كش مات! فاز الأسود'):'تعادل بالجمود (ستيل مات)');
+  else if(insuff())end('تعادل: القطع الباقية ما تكفي للكش مات');
+  else if(rep>=3)end('تعادل بتكرار الوضع ثلاث مرات');
+  else if(S.hm>=100)end('تعادل بقاعدة الخمسين نقلة');
+}
+function end(t){
+  S.end=true;S.res=t;
+  setTimeout(()=>dlg(t,[['لعبة جديدة',newGame],['عرض الرقعة']]),300);
+}
 
-        // اضف active للزر المختار لو لم تُفعّل applyTheme/Language ذلك
-        const themeBtn = document.getElementById('col-' + currentTheme);
-        if (themeBtn) themeBtn.classList.add('active');
-        const langBtn = document.getElementById('lang-' + currentLang);
-        if (langBtn) langBtn.classList.add('active');
-    });
-
-    function openSettings() {
-        document.getElementById('mainView').style.display = 'none';
-        document.getElementById('settingsPanel').style.display = 'block';
-        const btn = document.getElementById('settingsBtn');
-        if (btn) { btn.setAttribute('aria-expanded', 'true'); }
-        const panel = document.getElementById('settingsPanel');
-        if (panel) panel.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeSettings() {
-        document.getElementById('settingsPanel').style.display = 'none';
-        document.getElementById('mainView').style.display = 'block';
-        const btn = document.getElementById('settingsBtn');
-        if (btn) { btn.setAttribute('aria-expanded', 'false'); }
-        const panel = document.getElementById('settingsPanel');
-        if (panel) panel.setAttribute('aria-hidden', 'true');
-    }
-
-    function changeBrightness(val) {
-        applyBrightness(val);
-        safeSetItem('site_brightness', val);
-    }
-
-    function applyBrightness(val) {
-        document.documentElement.style.setProperty('--brightness-level', val);
-    }
-
-    function setThemeColor(themeName, mainHex, hoverHex) {
-        currentTheme = themeName;
-        safeSetItem('site_theme', themeName);
-        safeSetItem('theme_main', mainHex);
-        safeSetItem('theme_hover', hoverHex);
-        safeSetItem('site_theme', themeName);
-        // apply immediately
-        applyTheme(themeName);
-        document.documentElement.style.setProperty('--accent-color', mainHex);
-        document.documentElement.style.setProperty('--accent-hover', hoverHex);
-    }
-
-    function applyTheme(themeName) {
-        let mainHex = '#e50914', hoverHex = '#b20710';
-        if (themeName === 'blue') { mainHex = '#007bff'; hoverHex = '#0056b3'; }
-        else if (themeName === 'purple') { mainHex = '#8a2be2'; hoverHex = '#5f199e'; }
-        else if (themeName === 'bw') { mainHex = '#ffffff'; hoverHex = '#cccccc'; }
-
-        // إذا كانت هناك قيمة محفوظة للون استخدمها (أولوية)
-        const storedMain = safeGetItem('theme_main');
-        const storedHover = safeGetItem('theme_hover');
-        if (storedMain) mainHex = storedMain;
-        if (storedHover) hoverHex = storedHover;
-
-        document.documentElement.style.setProperty('--accent-color', mainHex);
-        document.documentElement.style.setProperty('--accent-hover', hoverHex);
-
-        document.querySelectorAll('.opt-choice-btn').forEach(b => b.classList.remove('active'));
-        const btn = document.getElementById('col-' + themeName);
-        if (btn) btn.classList.add('active');
-    }
-
-    function setLanguage(lang) {
-        currentLang = lang;
-        safeSetItem('site_lang', lang);
-        applyLanguage(lang);
-    }
-
-    function applyLanguage(lang) {
-        const htmlRoot = document.getElementById('htmlRoot');
-        const siteTitle = document.getElementById('siteTitle');
-        const devInfoText = document.getElementById('devInfoText');
-        const labelEmail = document.getElementById('labelEmail');
-        const labelSubject = document.getElementById('labelSubject');
-        const labelBody = document.getElementById('labelBody');
-        const clearBtnText = document.getElementById('clearBtnText');
-        const submitBtnText = document.getElementById('submitBtnText');
-        const subjectInput = document.getElementById('emailSubject');
-        const bodyInput = document.getElementById('emailBody');
-
-        document.querySelectorAll('#settingsPanel .opt-choice-btn').forEach(b => {
-            if (b.id === 'lang-ar' || b.id === 'lang-en') b.classList.remove('active');
-        });
-        const langBtn = document.getElementById('lang-' + lang);
-        if (langBtn) langBtn.classList.add('active');
-
-        if (lang === 'en') {
-            if (htmlRoot) { htmlRoot.setAttribute('dir', 'ltr'); htmlRoot.setAttribute('lang', 'en'); }
-            if (siteTitle) siteTitle.innerText = 'Leader-CvC Report';
-            if (devInfoText) devInfoText.innerHTML = 'Developer: <a href="https://t.me/isXcvc" target="_blank" rel="noopener noreferrer">@isXcvc</a> | Channel: <a href="https://t.me/iisCvc" target="_blank" rel="noopener noreferrer">@iisCvc</a>';
-            if (labelEmail) labelEmail.innerText = 'Support Email:';
-            if (labelSubject) labelSubject.innerText = 'Subject:';
-            if (labelBody) labelBody.innerText = 'Report Body:';
-            if (subjectInput) subjectInput.placeholder = 'Type subject here...';
-            if (bodyInput) bodyInput.placeholder = 'Type report body here...';
-            if (clearBtnText) clearBtnText.innerText = 'Clear';
-            if (submitBtnText) submitBtnText.innerText = 'Send Report';
-            
-            const st = document.getElementById('settingsTitle'); if (st) st.innerText = 'Site Settings';
-            const ll = document.getElementById('lightLabel'); if (ll) ll.innerText = 'Lighting (Darkness Level):';
-            const cl = document.getElementById('colorLabel'); if (cl) cl.innerText = 'Theme Colors:';
-            const lcl = document.getElementById('langChoiceLabel'); if (lcl) lcl.innerText = 'Interface Language:';
-            const backBtn = document.getElementById('backBtnText'); if (backBtn) backBtn.innerText = 'Return';
-            const colbw = document.getElementById('col-bw'); if (colbw) colbw.innerText = 'B & W';
-        } else {
-            if (htmlRoot) { htmlRoot.setAttribute('dir', 'rtl'); htmlRoot.setAttribute('lang', 'ar'); }
-            if (siteTitle) siteTitle.innerText = 'Leader-CvC';
-            if (devInfoText) devInfoText.innerHTML = 'المطور: <a href="https://t.me/isXcvc" target="_blank" rel="noopener noreferrer">@isXcvc</a> | قناة الموقع: <a href="https://t.me/iisCvc" target="_blank" rel="noopener noreferrer">@iisCvc</a>';
-            if (labelEmail) labelEmail.innerText = 'بريد الدعم:';
-            if (labelSubject) labelSubject.innerText = 'الموضوع:';
-            if (labelBody) labelBody.innerText = 'نص البلاغ:';
-            if (subjectInput) subjectInput.placeholder = 'اكتب الموضوع هنا...';
-            if (bodyInput) bodyInput.placeholder = 'اكتب نص البلاغ أو الكليشة هنا...';
-            if (clearBtnText) clearBtnText.innerText = 'تصفية';
-            if (submitBtnText) submitBtnText.innerText = 'إرسال البلاغ';
-
-            const st = document.getElementById('settingsTitle'); if (st) st.innerText = 'إعدادات الموقع';
-            const ll = document.getElementById('lightLabel'); if (ll) ll.innerText = 'التحكم بالإضاءة (العتمة):';
-            const cl = document.getElementById('colorLabel'); if (cl) cl.innerText = 'الوان الموقع:';
-            const lcl = document.getElementById('langChoiceLabel'); if (lcl) lcl.innerText = 'لغة الواجهة:';
-            const backBtn = document.getElementById('backBtnText'); if (backBtn) backBtn.innerText = 'ارجع';
-            const colbw = document.getElementById('col-bw'); if (colbw) colbw.innerText = 'أبيض وأسود';
-        }
-    }
-
-    function clearFields() {
-        const confirmMsg = (currentLang === 'ar' ? 'هل أنت متأكد من تصفية وحذف جميع الحقول؟' : 'Are you sure you want to clear all fields?');
-        if (confirm(confirmMsg)) {
-            fields.forEach(field => {
-                const el = document.getElementById(field);
-                if (el) el.value = '';
-                safeRemoveItem(field);
-            });
-            showToast(currentLang === 'ar' ? 'تم تفريغ الحقول.' : 'Fields cleared.');
-        }
-    }
-
-    // تنزيل بديل لملف النص لو طول الجسم طويل جداً
-    function downloadAsTxt(subject, body) {
-        const content = `Subject: ${subject}\n\n${body}`;
-        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'report.txt';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast(currentLang === 'ar' ? 'تم تنزيل الملف.' : 'Downloaded report file.');
-    }
-
-    function sendEmail(event) {
-        event.preventDefault();
-        const to = document.getElementById('emailTo') ? document.getElementById('emailTo').value : '';
-        const subjectRaw = document.getElementById('emailSubject') ? document.getElementById('emailSubject').value : '';
-        const bodyRaw = document.getElementById('emailBody') ? document.getElementById('emailBody').value : '';
-
-        const subject = encodeURIComponent(subjectRaw);
-        const body = encodeURIComponent(bodyRaw);
-        const mailto = `mailto:${to}?subject=${subject}&body=${body}`;
-
-        // بعض عملاء البريد لا يقبلون روابط mailto بطول زائد — نتحقق
-        if (mailto.length > 1900) {
-            const warn = currentLang === 'ar'
-                ? 'نص البلاغ طويل جداً وقد لا يقبله برنامج البريد عند الفتح. هل تريد تنزيل البلاغ كملف نصي بدلاً من فتح برنامج البريد؟ (OK = تنزيل، Cancel = محاولة الفتح)'
-                : 'The report is very long and may not be accepted by the mail client. Download as a .txt file instead? (OK = Download, Cancel = Try opening mail client)';
-            if (confirm(warn)) {
-                downloadAsTxt(subjectRaw, bodyRaw);
-                return;
-            } // else: continue to attempt mailto
-        }
-
-        // نعلم المستخدم أن نافذة البريد ستفتح
-        showToast(currentLang === 'ar' ? 'جارٍ فتح تطبيق البريد...' : 'Opening mail client...');
-
-        // نعطي مهلة صغيرة للـ toast قبل التنقل
-        setTimeout(() => {
-            try {
-                window.location.href = mailto;
-            } catch (e) {
-                // كحل احتياطي، نعرض خيار تنزيل
-                if (confirm(currentLang === 'ar' ? 'فشل فتح برنامج البريد. تنزيل الملف بدلاً من ذلك؟' : 'Failed to open mail client. Download file instead?')) {
-                    downloadAsTxt(subjectRaw, bodyRaw);
-                }
-            }
-        }, 450);
-    }
-
-    // simple toast helper
-    function showToast(text, duration = 2500) {
-        const t = document.createElement('div');
-        t.className = 'toast';
-        t.innerText = text;
-        document.body.appendChild(t);
-        setTimeout(() => { t.style.opacity = '0'; }, duration - 300);
-        setTimeout(() => { t.remove(); }, duration);
-    }
+/* ---------- الواجهة ---------- */
+function draw(){
+  const bd=$('bd');bd.innerHTML='';
+  const kpos=S.b.indexOf(S.t+'K');
+  for(let a=0;a<64;a++){
+    const i=flip?63-a:a,r=i>>3,c=i&7,p=S.b[i],q=document.createElement('div');
+    q.className='q '+(((r+c)&1)?'d':'l');
+    if(S.last&&S.last.includes(i))q.classList.add('last');
+    if(S.sel==i)q.classList.add('sel');
+    if(S.chk&&i==kpos)q.classList.add('ck');
+    const m=S.mvs.find(m=>m.t==i);
+    if(m)q.classList.add(p||m.ep?'cp':'mv');
+    if(p)q.innerHTML=`<span class="${p[0]}">${GL[p[1]]}\uFE0E</span>`;
+    if(a%8==0)q.insertAdjacentHTML('beforeend',`<span class="co rk">${8-r}</span>`);
+    if(a>55)q.insertAdjacentHTML('beforeend',`<span class="co fl">${F[c]}</span>`);
+    q.onclick=()=>click(i);
+    bd.append(q);
+  }
+  $('st').textContent=S.end?S.res:(S.chk?'كش! ':'')+'دور '+(S.t=='w'?'الأبيض':'الأسود');
+  let h='';S.mv.forEach((m,i)=>{h+=(i%2?'':`<b>${i/2+1}.</b>`)+`<span>${m}</span>`});
+  $('mv').innerHTML=h;$('mv').scrollTop=1e5;
+  $('bdraw').disabled=$('bres').disabled=S.end;
+}
+function click(i){
+  if(S.end)return;
+  const m=S.mvs.find(m=>m.t==i);
+  if(m){
+    if(m.pr)promo(m);else{play(m);after()}
+    return;
+  }
+  const p=S.b[i];
+  if(p&&p[0]==S.t&&S.sel!=i){S.sel=i;S.mvs=legal(S,i)}
+  else{S.sel=-1;S.mvs=[]}
+  draw();
+}
+function after(){if(auto)flip=S.t=='b';draw()}
+function promo(m){
+  dlg('رقّي البيدق إلى:',['Q','R','B','N'].map(k=>[GL[k]+'\uFE0E',()=>{play(m,k);after()},1]));
+}
+function offerDraw(){
+  dlg('عرض تعادل: يوافق الطرف الثاني؟',[['موافق',()=>{end('تعادل باتفاق الطرفين');draw()}],['رفض']]);
+}
+function resign(){
+  const w=S.t=='w';
+  dlg('تأكيد انسحاب '+(w?'الأبيض':'الأسود')+'؟',[['نعم، انسحب',()=>{end('انسحب '+(w?'الأبيض':'الأسود')+' — فاز '+(w?'الأسود':'الأبيض'));draw()}],['لا']]);
+}
+function dlg(t,bs){
+  const d=$('dlg');
+  d.innerHTML=`<div class="box"><p>${t}</p><div class="row"></div></div>`;
+  const row=d.querySelector('.row');
+  bs.forEach(([l,f,big])=>{
+    const x=document.createElement('button');
+    x.className='btn'+(big?' big':'');x.textContent=l;
+    x.onclick=()=>{d.classList.remove('on');f&&f()};
+    row.append(x);
+  });
+  d.classList.add('on');
+}
 </script>
-
 </body>
 </html>
