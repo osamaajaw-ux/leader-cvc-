@@ -3,72 +3,129 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>شطرنج</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<title>Leader_chess</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#141a26;--pn:#1e2739;--lt:#ebd2a3;--dk:#a8753f;--ac:#e2b65e;--tx:#f4eddc;--sq:min(calc((100vw - 40px)/8),76px)}
+:root{--bg:#150e08;--pn:#24190f;--gold:#d9a441;--tx:#f3e9d6;--lt:#ecd3a1;--dk:#a8753f;--grain:none;--sq:min(calc((100vw - 40px)/8),76px)}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
-.scr{display:none;width:100%;max-width:960px}.scr.on{display:block}
-h1{font-size:2.6rem;font-weight:900;margin-bottom:4px}
-.sub{opacity:.7;margin-bottom:24px}
-.menu{display:grid;gap:12px;max-width:520px}
-.card{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;background:var(--pn);border:2px solid #2d3a54;border-radius:6px;color:inherit;font:inherit;font-size:1.2rem;font-weight:700;cursor:pointer;text-align:right}
-.card:hover:not(:disabled){border-color:var(--ac)}
+body{background:radial-gradient(circle at 20% 0,#2b1c10,var(--bg) 60%);color:var(--tx);font-family:Cairo,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+button{font-family:inherit}
+.scr{display:none;width:100%;max-width:980px;position:relative}.scr.on{display:block}
+/* القائمة */
+.hero{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:32px;align-items:center}
+.fi{position:relative;margin:0;aspect-ratio:3/4;background:linear-gradient(160deg,#3a2716,#1a110a);border:3px solid var(--gold);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fi .ph{width:62%;opacity:.45}
+.fi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.fi figcaption{position:absolute;bottom:0;left:0;right:0;padding:32px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;direction:ltr;text-align:left}
+.fi figcaption b{font-family:Cinzel,serif;font-size:1.25rem}
+.fi figcaption span{font-size:.9rem;opacity:.8;direction:rtl;text-align:right}
+h1{font-family:Cinzel,serif;font-weight:900;font-size:clamp(2rem,7vw,3.4rem);direction:ltr;text-align:right;color:var(--gold);line-height:1.1}
+.sub{opacity:.75;margin:6px 0 16px}
+.row6{display:flex;margin-bottom:20px;direction:ltr}
+.row6 div{width:15%;margin-inline-end:-2%}
+.menu{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--pn);border:2px solid #3b2a19;border-radius:6px;color:inherit;font-size:1.15rem;font-weight:700;cursor:pointer;text-align:right}
+.card:hover:not(:disabled){border-color:var(--gold)}
 .card:disabled{opacity:.5;cursor:default}
-.card small{font-weight:400;opacity:.75;font-size:.95rem}
-.g{font-size:2.6rem;line-height:1}
+.card span{flex:1}.card small{font-weight:400;opacity:.75;font-size:.9rem}
+.ic{width:48px;flex:none}.ic svg{width:100%;display:block}
+.gear{position:absolute;top:-4px;left:0;background:var(--pn);border:2px solid #3b2a19;color:var(--gold);width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.gear:hover{border-color:var(--gold)}.gear svg{width:26px;height:26px}
+.tg{position:absolute;bottom:-34px;right:0;width:28px;height:28px;display:block}
+.tg svg{width:100%;height:100%}
+/* الرقعة */
 .game{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
-#bd{direction:ltr;display:grid;grid-template-columns:repeat(8,var(--sq));grid-template-rows:repeat(8,var(--sq));border:4px solid #0c1019}
-.q{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sq)*.78);line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none}
-.q.l{background:var(--lt)}.q.d{background:var(--dk)}
+#bd{direction:ltr;display:grid;grid-template-columns:repeat(8,var(--sq));grid-template-rows:repeat(8,var(--sq));border:6px solid #3a2410;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.q{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;background-image:var(--grain)}
+.q.l{background-color:var(--lt)}.q.d{background-color:var(--dk)}
+.q svg{width:88%;height:auto;display:block;pointer-events:none}
 .q.last{box-shadow:inset 0 0 0 100px rgba(255,214,90,.38)}
 .q.sel{box-shadow:inset 0 0 0 100px rgba(255,214,90,.6)}
 .q.ck{box-shadow:inset 0 0 0 100px rgba(220,40,30,.6)}
 .q.mv::after,.q.cp::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.q.mv::after{width:30%;height:30%;background:rgba(25,30,20,.38)}
-.q.cp::after{width:90%;height:90%;border:calc(var(--sq)*.07) solid rgba(25,30,20,.38)}
-.w{color:#fcf4e2;-webkit-text-stroke:calc(var(--sq)*.03) #1b1209}
-.b{color:#2e2c2b;-webkit-text-stroke:calc(var(--sq)*.02) #000}
-.g.w,.g.b{-webkit-text-stroke-width:1.5px}
-.co{position:absolute;font-size:calc(var(--sq)*.17);font-weight:700;pointer-events:none;line-height:1}
+.q.mv::after{width:30%;height:30%;background:rgba(25,30,20,.4)}
+.q.cp::after{width:92%;height:92%;border:calc(var(--sq)*.07) solid rgba(25,30,20,.4)}
+.co{position:absolute;font-size:calc(var(--sq)*.17);font-weight:700;pointer-events:none;line-height:1;opacity:.85}
 .rk{top:3px;left:4px}.fl{bottom:2px;right:4px}
-.l .co{color:var(--dk)}.d .co{color:var(--lt)}
 .pn{background:var(--pn);padding:16px;width:min(100%,300px);border-radius:6px}
-#st{font-weight:900;font-size:1.25rem;margin-bottom:10px;min-height:2.2em}
-#mv{height:190px;overflow:auto;background:#161d2c;padding:8px;font-size:.95rem;direction:ltr;text-align:left;margin-bottom:12px;display:grid;grid-template-columns:2em 1fr 1fr;gap:2px 8px;align-content:start}
+.lg{font-family:Cinzel,serif;font-weight:900;color:var(--gold);direction:ltr;text-align:right;margin-bottom:8px}
+#st{font-weight:900;font-size:1.2rem;margin-bottom:10px;min-height:2.2em}
+#mv{height:180px;overflow:auto;background:#150e08;padding:8px;font-size:.95rem;direction:ltr;text-align:left;margin-bottom:12px;display:grid;grid-template-columns:2em 1fr 1fr;gap:2px 8px;align-content:start}
 #mv b{opacity:.5;font-weight:400}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.btn{background:#2a3650;color:var(--tx);border:2px solid transparent;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:4px}
-.btn:hover:not(:disabled){border-color:var(--ac)}.btn:disabled{opacity:.4;cursor:default}
+.btn{background:#3a2a19;color:var(--tx);border:2px solid transparent;padding:10px 12px;font-weight:700;cursor:pointer;border-radius:4px}
+.btn:hover:not(:disabled){border-color:var(--gold)}.btn:disabled{opacity:.4;cursor:default}
 .btn.wide{width:100%;margin-top:8px}
-.btn.big{font-size:2.2rem;padding:4px 16px;line-height:1.2}
-.af{display:flex;gap:8px;font-size:.9rem;opacity:.85;cursor:pointer}
-#dlg{position:fixed;inset:0;background:rgba(5,8,14,.72);display:none;align-items:center;justify-content:center;z-index:9}
+.btn.big{width:64px;padding:2px}.btn.big svg{width:100%;display:block}
+.af{display:flex;gap:8px;font-size:.88rem;opacity:.85;cursor:pointer}
+/* نوافذ */
+#dlg{position:fixed;inset:0;background:rgba(8,5,2,.75);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
 #dlg.on{display:flex}
-.box{background:var(--pn);padding:22px;border:2px solid var(--ac);text-align:center;min-width:260px;max-width:90vw;font-weight:700;font-size:1.1rem}
+.box{background:var(--pn);padding:22px;border:2px solid var(--gold);text-align:center;min-width:260px;max-width:96vw;max-height:92vh;overflow:auto;font-weight:700;font-size:1.05rem}
 .row{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.set h3{color:var(--gold);margin-bottom:6px}.set p{margin:14px 0 8px;font-size:.95rem;opacity:.85}
+.sws,.pss{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sw{width:44px;height:44px;border:3px solid transparent;border-radius:4px;cursor:pointer}
+.sw.on,.ps.on{border-color:var(--gold)}
+.cu{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:.85rem;font-weight:400;flex-wrap:wrap}
+.cu label{display:flex;gap:8px;align-items:center}.cu input{width:36px;height:28px;border:0;padding:0;background:none}
+.ps{background:#1c130b;border:3px solid transparent;border-radius:4px;color:var(--tx);padding:6px;cursor:pointer;width:96px;font-size:.85rem}
+.ps i{display:inline-block;width:38px}.ps svg{width:100%;display:block}.ps span{display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.fi{aspect-ratio:16/10;max-height:230px}.fi img{object-position:center 20%}.tg{position:static;margin:16px 0 0 auto}.gear{top:-8px}}
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="sP"><circle cx="50" cy="30" r="11"/><path d="M41 42h18l-3 7c9 6 14 17 15 29H29c1-12 6-23 15-29z"/><rect x="24" y="78" width="52" height="11" rx="4"/></g>
+<g id="dP"><path d="M40 49h20"/></g>
+<g id="sR"><path d="M27 14h11v8h8v-8h8v8h8v-8h11v22H27z"/><path d="M33 36h34l3 36H30z"/><rect x="23" y="72" width="54" height="17" rx="4"/></g>
+<g id="dR"><path d="M33 36h34M30 72h40"/></g>
+<g id="sN"><path d="M27 84C27 63 37 56 45 46c-6 1-11 4-15 9l-8-3c0-11 6-23 18-29l4-10 8 8c16 2 26 17 24 38-1 9-2 17-2 25z"/><rect x="23" y="82" width="54" height="8" rx="4"/></g>
+<g id="dN"><path d="M43 33h.1" stroke-width="5"/><path d="M25 51h.1" stroke-width="3.5"/><path d="M52 27c9 4 14 12 15 24"/></g>
+<g id="sB"><circle cx="50" cy="15" r="5.5"/><path d="M50 22c13 8 16 20 9 30H41c-7-10-4-22 9-30z"/><rect x="36" y="52" width="28" height="7" rx="3"/><path d="M42 59h16l4 19H38z"/><rect x="24" y="78" width="52" height="11" rx="4"/></g>
+<g id="dB"><path d="M50 29v11M45 34h10M40 59h20"/></g>
+<g id="sQ"><circle cx="24" cy="22" r="5"/><circle cx="37" cy="15" r="5"/><circle cx="50" cy="12" r="5"/><circle cx="63" cy="15" r="5"/><circle cx="76" cy="22" r="5"/><path d="M25 24l9 30h32l9-30-13 14-4-21-8 19-8-19-4 21z"/><rect x="32" y="54" width="36" height="8" rx="3"/><path d="M38 62h24l6 17H32z"/><rect x="23" y="79" width="54" height="11" rx="4"/></g>
+<g id="dQ"><path d="M36 62h28M36 54h28"/></g>
+<g id="sK"><path d="M46 5h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/><path d="M27 56C20 40 30 30 50 30s30 10 23 26z"/><path d="M33 56h34l5 23H28z"/><rect x="23" y="79" width="54" height="11" rx="4"/></g>
+<g id="dK"><path d="M35 63h30M33 56h34"/></g>
+</defs></svg>
+
 <section class="scr on" id="menu">
-  <h1>شطرنج</h1>
-  <p class="sub">اختر طريقة اللعب</p>
-  <div class="menu">
-    <button class="card" disabled><span>اللعب مع الأصدقاء</span><small>قريباً</small></button>
-    <button class="card" onclick="show('side')"><span>اللعب الفردي</span><small>تلعب الطرفين بنفسك</small></button>
-    <button class="card" disabled><span>الكورس</span><small>قريباً</small></button>
+  <button class="gear" onclick="openSet()" aria-label="الإعدادات">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="3.5 3.57"/><circle cx="12" cy="12" r="6.6" fill="currentColor"/><circle cx="12" cy="12" r="2.8" fill="#24190f"/></svg>
+  </button>
+  <div class="hero">
+    <figure class="fi">
+      <div class="ph" data-p="wK"></div>
+      <img src="fischer.jpg" alt="Bobby Fischer" onerror="this.remove()">
+      <figcaption><b>Bobby Fischer</b><span>بطل العالم بالشطرنج 1972</span></figcaption>
+    </figure>
+    <div>
+      <h1>Leader_chess</h1>
+      <p class="sub">اختر طريقة اللعب</p>
+      <div class="row6"><div data-p="wK"></div><div data-p="bQ"></div><div data-p="wR"></div><div data-p="bB"></div><div data-p="wN"></div><div data-p="bP"></div></div>
+      <div class="menu">
+        <button class="card" disabled><i class="ic" data-p="wN"></i><span>اللعب مع الأصدقاء</span><small>قريباً</small></button>
+        <button class="card" onclick="show('side')"><i class="ic" data-p="bK"></i><span>اللعب الفردي</span><small>تلعب الطرفين بنفسك</small></button>
+        <button class="card" disabled><i class="ic" data-p="wB"></i><span>الكورس</span><small>قريباً</small></button>
+      </div>
+    </div>
   </div>
+  <a class="tg" href="https://t.me/m7_cvc" target="_blank" rel="noopener" aria-label="تليكرام">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path fill="#fff" d="M5.4 11.9l11.2-4.3c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.4-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9z"/></svg>
+  </a>
 </section>
 
 <section class="scr" id="side">
-  <h1>اللعب الفردي</h1>
-  <p class="sub">تبدي بأي لون؟</p>
-  <div class="menu">
-    <button class="card" onclick="start('w')"><span>الأبيض</span><span class="g w">♚&#xFE0E;</span></button>
-    <button class="card" onclick="start('b')"><span>الأسود</span><span class="g b">♚&#xFE0E;</span></button>
-    <button class="card" onclick="show('menu')"><span>رجوع</span></button>
+  <div style="max-width:480px;margin:auto">
+    <h1>Leader_chess</h1>
+    <p class="sub">اللعب الفردي — تبدي بأي لون؟</p>
+    <div class="menu">
+      <button class="card" onclick="start('w')"><i class="ic" data-p="wK"></i><span>الأبيض</span></button>
+      <button class="card" onclick="start('b')"><i class="ic" data-p="bK"></i><span>الأسود</span></button>
+      <button class="card" onclick="show('menu')"><span>رجوع</span></button>
+    </div>
   </div>
 </section>
 
@@ -76,6 +133,7 @@ h1{font-size:2.6rem;font-weight:900;margin-bottom:4px}
   <div class="game">
     <div id="bd"></div>
     <div class="pn">
+      <div class="lg">Leader_chess</div>
       <div id="st"></div>
       <div id="mv"></div>
       <div class="btns">
@@ -83,6 +141,7 @@ h1{font-size:2.6rem;font-weight:900;margin-bottom:4px}
         <button class="btn" id="bres" onclick="resign()">انسحاب</button>
         <button class="btn" onclick="flip=!flip;draw()">قلب الرقعة</button>
         <button class="btn" onclick="newGame()">لعبة جديدة</button>
+        <button class="btn" onclick="openSet()" style="grid-column:1/3">الإعدادات</button>
       </div>
       <label class="af"><input type="checkbox" id="af" onchange="auto=this.checked;if(auto)flip=S.t=='b';draw()"> قلب الرقعة تلقائياً بعد كل نقلة</label>
       <button class="btn wide" onclick="show('menu')">القائمة الرئيسية</button>
@@ -94,11 +153,46 @@ h1{font-size:2.6rem;font-weight:900;margin-bottom:4px}
 
 <script>
 const $=id=>document.getElementById(id);
-const F='abcdefgh',GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const F='abcdefgh';
 const N8=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
 const KD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 let S,side='w',flip=false,auto=false;
 const sqn=i=>F[i%8]+(8-(i>>3));
+
+/* ---------- الإعدادات والأشكال ---------- */
+const BT={wood:['#ecd3a1','#a8753f',1],green:['#eeeed2','#769656',0],blue:['#dee3e6','#8ca2ad',0],purple:['#e9e0f7','#8b6bb5',0],gray:['#e3e3e3','#7d7d7d',0]};
+const ST={
+  classic:{n:'كلاسيك',w:['#f7efdc','#1b130b','#1b130b'],b:['#3b3835','#0d0b09','#b9b2a6'],sw:3},
+  flat:{n:'مسطح',w:['#ffffff','','#b5b0a6'],b:['#2a2623','','#8d877d'],sw:0},
+  gold:{n:'ذهبي',w:['#f4d37d','#4a300a','#4a300a'],b:['#2a1f17','#d6a73f','#d6a73f'],sw:2.5},
+  ice:{n:'جليدي',w:['#eaf6ff','#18466f','#18466f'],b:['#1d3b5c','#08141f','#8fc1e8'],sw:3}
+};
+const GR='repeating-linear-gradient(90deg,rgba(70,35,5,.10) 0 1px,transparent 1px 6px,rgba(255,235,190,.10) 6px 8px,transparent 8px 15px),repeating-linear-gradient(88deg,rgba(80,40,5,.08) 0 10px,transparent 10px 26px)';
+let cfg={lt:BT.wood[0],dk:BT.wood[1],g:1,piece:'classic'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('lc')||'{}'))}catch(e){}
+if(!ST[cfg.piece])cfg.piece='classic';
+
+function pc(p,st){
+  st=st||ST[cfg.piece];
+  const [f,s,d]=p[0]=='w'?st.w:st.b,t=p[1];
+  return `<svg viewBox="0 0 100 96">`+(st.sw?`<use href="#s${t}" fill="${s}" stroke="${s}" stroke-width="${st.sw*2}" stroke-linejoin="round"/>`:'')+`<use href="#s${t}" fill="${f}"/><use href="#d${t}" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function fill(){document.querySelectorAll('[data-p]').forEach(e=>e.innerHTML=pc(e.dataset.p))}
+function apply(){
+  const r=document.documentElement.style;
+  r.setProperty('--lt',cfg.lt);r.setProperty('--dk',cfg.dk);r.setProperty('--grain',cfg.g?GR:'none');
+  try{localStorage.setItem('lc',JSON.stringify(cfg))}catch(e){}
+  if(S)draw();fill();
+}
+function setB(k){cfg.lt=BT[k][0];cfg.dk=BT[k][1];cfg.g=BT[k][2];apply();openSet()}
+function setC(k,v){cfg[k]=v;cfg.g=0;apply()}
+function setP(k){cfg.piece=k;apply();openSet()}
+function openSet(){
+  const sw=Object.entries(BT).map(([k,v])=>`<button class="sw${cfg.lt==v[0]&&cfg.dk==v[1]?' on':''}" onclick="setB('${k}')" style="background:linear-gradient(135deg,${v[0]} 50%,${v[1]} 50%)"></button>`).join('');
+  const ps=Object.keys(ST).map(k=>`<button class="ps${cfg.piece==k?' on':''}" onclick="setP('${k}')"><i>${pc('wK',ST[k])}</i><i>${pc('bK',ST[k])}</i><span>${ST[k].n}</span></button>`).join('');
+  $('dlg').innerHTML=`<div class="box set"><h3>الإعدادات</h3><p>ألوان الرقعة</p><div class="sws">${sw}</div><div class="cu"><label>المربع الفاتح <input type="color" value="${cfg.lt}" oninput="setC('lt',this.value)"></label><label>المربع الغامق <input type="color" value="${cfg.dk}" oninput="setC('dk',this.value)"></label></div><p>شكل القطع</p><div class="pss">${ps}</div><div class="row"><button class="btn" onclick="$('dlg').classList.remove('on')">تم</button></div></div>`;
+  $('dlg').classList.add('on');
+}
 
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
 function start(s){side=s;flip=s=='b';newGame();show('game')}
@@ -211,14 +305,16 @@ function draw(){
   for(let a=0;a<64;a++){
     const i=flip?63-a:a,r=i>>3,c=i&7,p=S.b[i],q=document.createElement('div');
     q.className='q '+(((r+c)&1)?'d':'l');
+    q.style.backgroundPosition=`${(i*37)%97}px ${(i*53)%61}px`;
     if(S.last&&S.last.includes(i))q.classList.add('last');
     if(S.sel==i)q.classList.add('sel');
     if(S.chk&&i==kpos)q.classList.add('ck');
     const m=S.mvs.find(m=>m.t==i);
     if(m)q.classList.add(p||m.ep?'cp':'mv');
-    if(p)q.innerHTML=`<span class="${p[0]}">${GL[p[1]]}\uFE0E</span>`;
-    if(a%8==0)q.insertAdjacentHTML('beforeend',`<span class="co rk">${8-r}</span>`);
-    if(a>55)q.insertAdjacentHTML('beforeend',`<span class="co fl">${F[c]}</span>`);
+    if(p)q.innerHTML=pc(p);
+    const lc=((r+c)&1)?'var(--lt)':'var(--dk)';
+    if(a%8==0)q.insertAdjacentHTML('beforeend',`<span class="co rk" style="color:${lc}">${8-r}</span>`);
+    if(a>55)q.insertAdjacentHTML('beforeend',`<span class="co fl" style="color:${lc}">${F[c]}</span>`);
     q.onclick=()=>click(i);
     bd.append(q);
   }
@@ -241,7 +337,8 @@ function click(i){
 }
 function after(){if(auto)flip=S.t=='b';draw()}
 function promo(m){
-  dlg('رقّي البيدق إلى:',['Q','R','B','N'].map(k=>[GL[k]+'\uFE0E',()=>{play(m,k);after()},1]));
+  const col=S.t;
+  dlg('رقّي البيدق إلى:',['Q','R','B','N'].map(k=>[pc(col+k),()=>{play(m,k);after()},1]));
 }
 function offerDraw(){
   dlg('عرض تعادل: يوافق الطرف الثاني؟',[['موافق',()=>{end('تعادل باتفاق الطرفين');draw()}],['رفض']]);
@@ -256,12 +353,14 @@ function dlg(t,bs){
   const row=d.querySelector('.row');
   bs.forEach(([l,f,big])=>{
     const x=document.createElement('button');
-    x.className='btn'+(big?' big':'');x.textContent=l;
+    x.className='btn'+(big?' big':'');
+    if(big)x.innerHTML=l;else x.textContent=l;
     x.onclick=()=>{d.classList.remove('on');f&&f()};
     row.append(x);
   });
   d.classList.add('on');
 }
+apply();
 </script>
 </body>
 </html>
